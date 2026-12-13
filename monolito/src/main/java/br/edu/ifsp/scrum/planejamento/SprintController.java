@@ -1,5 +1,6 @@
 package br.edu.ifsp.scrum.planejamento;
 
+import br.edu.ifsp.scrum.quadrotarefas.api.QuadroTarefasIndisponivelException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -42,6 +43,15 @@ public class SprintController {
     @GetMapping
     public ResponseEntity<List<SprintResponse>> listar() {
         return ResponseEntity.ok(sprintService.listarTodas().stream().map(SprintResponse::from).toList());
+    }
+
+    @ExceptionHandler(QuadroTarefasIndisponivelException.class)
+    public ResponseEntity<Map<String, Object>> handleQuadroIndisponivel(QuadroTarefasIndisponivelException ex) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of(
+                "erro", "Microsserviço quadro-tarefas-service indisponível",
+                "detalhe", ex.getMessage(),
+                "timestamp", LocalDateTime.now().toString()
+        ));
     }
 
     @ExceptionHandler(SprintNaoEncontradaException.class)
