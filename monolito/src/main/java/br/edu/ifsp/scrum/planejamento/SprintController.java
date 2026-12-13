@@ -1,6 +1,5 @@
 package br.edu.ifsp.scrum.planejamento;
 
-import br.edu.ifsp.scrum.planejamento.acl.IntegracaoIndisponivelException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -45,19 +44,19 @@ public class SprintController {
         return ResponseEntity.ok(sprintService.listarTodas().stream().map(SprintResponse::from).toList());
     }
 
-    @ExceptionHandler(IntegracaoIndisponivelException.class)
-    public ResponseEntity<Map<String, Object>> handleIntegracaoErro(IntegracaoIndisponivelException ex) {
-        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of(
-                "erro", "Microsserviço quadro-tarefas-service indisponível",
-                "detalhe", ex.getMessage(),
-                "timestamp", LocalDateTime.now().toString()
-        ));
+    @ExceptionHandler(SprintNaoEncontradaException.class)
+    public ResponseEntity<Map<String, Object>> handleNaoEncontrada(SprintNaoEncontradaException ex) {
+        return erro(HttpStatus.NOT_FOUND, ex.getMessage());
     }
 
-    @ExceptionHandler({IllegalArgumentException.class, IllegalStateException.class})
-    public ResponseEntity<Map<String, Object>> handleRegraErro(RuntimeException ex) {
-        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(Map.of(
-                "erro", ex.getMessage(),
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<Map<String, Object>> handleRegraErro(IllegalStateException ex) {
+        return erro(HttpStatus.UNPROCESSABLE_ENTITY, ex.getMessage());
+    }
+
+    private ResponseEntity<Map<String, Object>> erro(HttpStatus status, String mensagem) {
+        return ResponseEntity.status(status).body(Map.of(
+                "erro", mensagem,
                 "timestamp", LocalDateTime.now().toString()
         ));
     }

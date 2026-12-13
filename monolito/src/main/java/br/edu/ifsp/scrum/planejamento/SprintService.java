@@ -1,5 +1,6 @@
 package br.edu.ifsp.scrum.planejamento;
 
+import br.edu.ifsp.scrum.quadrotarefas.api.QuadroTarefasGateway;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,7 +27,7 @@ public class SprintService {
     @Transactional
     public SprintEntity iniciarSprint(UUID sprintId) {
         SprintEntity sprint = sprintRepository.findById(sprintId)
-                .orElseThrow(() -> new IllegalArgumentException("Sprint não encontrada: " + sprintId));
+                .orElseThrow(() -> new SprintNaoEncontradaException(sprintId));
 
         if (sprint.getStatus() != StatusSprint.PLANEJADA) {
             throw new IllegalStateException("Somente sprints com status PLANEJADA podem ser iniciadas.");
@@ -46,6 +47,7 @@ public class SprintService {
         return sprintRepository.save(sprint);
     }
 
+    @Transactional(readOnly = true)
     public List<SprintEntity> listarTodas() {
         return sprintRepository.findAll();
     }
